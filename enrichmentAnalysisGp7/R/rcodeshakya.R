@@ -64,3 +64,22 @@ colnames(design)
 
 #check whether the design matrix is full rank
 qr(design)$rank == ncol(design)
+
+#estimate dispersion
+dge <- edgeR::estimateDisp(dge, design, robust = TRUE)
+
+#fit the generalized linear model
+fit <- edgeR::glmQLFit(dge, design, robust = TRUE)
+
+#perform quasi-likelihood F-test to compare carcinoma and normal samples
+qlf <- edgeR::glmQLFTest(fit, coef = "diseasecarcinoma")
+
+#extract differential expression results for all genes
+topRes <- edgeR::topTags(qlf, n = Inf)
+
+#view the first six rows of the results table
+head(topRes$table)
+
+#check the number of genes and columns in the results table
+dim(topRes$table)
+
