@@ -46,3 +46,21 @@ dge <- edgeR::calcNormFactors(dge, method = "TMM")
 
 #check normalization factors
 dge$samples
+
+#prepare factors
+dge$samples$individual <- factor(dge$samples$individual)
+
+dge$samples$disease <- factor(dge$samples$disease,
+                              levels = c("normal", "carcinoma"))
+
+#create design matrix
+design <- model.matrix(~ individual + disease,
+                       data = dge$samples)
+
+#inspect design matrix
+design
+dim(design)
+colnames(design)
+
+#check whether the design matrix is full rank
+qr(design)$rank == ncol(design)
