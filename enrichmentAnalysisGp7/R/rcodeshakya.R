@@ -83,3 +83,24 @@ head(topRes$table)
 #check the number of genes and columns in the results table
 dim(topRes$table)
 
+#filter significant differential expressed genes
+DEGs <- subset(topRes$table, abs(logFC) > 1 & FDR < 0.05)
+
+#check the number of significant genes
+nrow(DEGs)
+
+#view the first six significant genes
+head(DEGs)
+
+#identify upregulated genes
+upregulated <- subset(DEGs, logFC > 1)
+
+#identify downregulated genes
+downregulated <- subset(DEGs, logFC < -1)
+
+#check the number of upregulated genes
+nrow(upregulated)
+
+#check the number of downregulated genes
+nrow(downregulated)
+
