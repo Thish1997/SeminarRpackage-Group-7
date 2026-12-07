@@ -57,7 +57,7 @@ sampleTable <- imp_sample("data/E-MTAB-2523_sample_table.txt")
 
 #' filt_count
 #'
-#' @description Calculates teh row means for each rows in the countTable
+#' @description Calculates the row means for each rows in the countTable
 #' and filters the countTable by removing every row that has a sum
 #' below 1. Returns the filtered table. The function is called in the global space.
 #'
@@ -220,6 +220,7 @@ ora <- function(DEGs) {
            keyType = "ENTREZID", ont = "ALL")
   class(kegg)
 
+  return(list(kegg, go))
 }
 
 
