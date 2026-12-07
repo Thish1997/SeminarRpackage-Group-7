@@ -16,6 +16,7 @@ Encoding: UTF-8
 LazyData: true
 Imports:
     edgeR,
+    BiocManager
     clusterProfiler,
     enrichplot,
     org.Hs.eg.db,
