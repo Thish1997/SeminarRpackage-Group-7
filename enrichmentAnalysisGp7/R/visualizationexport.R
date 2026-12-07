@@ -1,11 +1,7 @@
-#load the  package
-library(openxlsx)
+#create a function to export DEGs to Excel
+exportDEGs <- function(DEGs, file) {
 
-#export differential expressed genes to Excel
-write.xlsx(DEGs, "DEGs.xlsx", rowNames = TRUE)
+  #export differentially expressed genes to Excel
+  openxlsx::write.xlsx(DEGs, file, rowNames = TRUE)
 
-#import excel to check the content and dimentions
-exportedDEGs <- openxlsx::read.xlsx("DEGs.xlsx")
-
-dim(exportedDEGs)
-head(exportedDEGs)
+}
