@@ -84,3 +84,37 @@ print(plotCnetplot(go))
 
 #call the cnetplot function for KEGG
 print(plotCnetplot(kegg))
+
+#' plotTreeplot
+#'
+#' @description
+#' Creates a treeplot of GO or KEGG results.
+#'
+#' @param enrichmentResults Enrichment results.
+#' @param showCategory Number of terms to show (default is 10).
+#'
+#' @return A treeplot.
+#'
+#' @export
+
+#create a treeplot function
+plotTreeplot <- function(enrichmentResults, showCategory = 10) {
+
+  #calculate term similarity
+  sim <- enrichplot::pairwise_termsim(enrichmentResults)
+
+  #create the plot
+  plot <- enrichplot::treeplot(
+    sim,
+    showCategory = showCategory
+  )
+
+  #return the plot
+  return(plot)
+}
+
+#call the treeplot function for GO
+print(plotTreeplot(go))
+
+#call the treeplot function for KEGG
+print(plotTreeplot(kegg))
