@@ -53,3 +53,34 @@ print(plotDotplot(go))
 
 #call the dotplot function for KEGG
 print(plotDotplot(kegg))
+
+#' plotCnetplot
+#'
+#' @description
+#' Creates a cnetplot of GO or KEGG results.
+#'
+#' @param enrichmentResults Enrichment results.
+#' @param showCategory Number of terms to show (default is 5).
+#'
+#' @return A cnetplot.
+#'
+#' @export
+
+#create a cnetplot function
+plotCnetplot <- function(enrichmentResults, showCategory = 5) {
+
+  #create the plot
+  plot <- enrichplot::cnetplot(
+    enrichmentResults,
+    showCategory = showCategory
+  )
+
+  #return the plot
+  return(plot)
+}
+
+#call the cnetplot function for GO
+print(plotCnetplot(go))
+
+#call the cnetplot function for KEGG
+print(plotCnetplot(kegg))
