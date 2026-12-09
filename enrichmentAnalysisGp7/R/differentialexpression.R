@@ -182,27 +182,6 @@ filterDEGs <- function(results, fdr = 0.05, logFCcutoff = 1) {
   return(DEGs)
 }
 
-fullAnalysis <- function(count_dataset, sample_dataset){
-
-  countTable <- imp_counts(count_dataset)
-  sampleTable <- imp_sample(sample_dataset)
-  countTable <- filt_count(countTable)
-  results <- differentialExpression(countTable, sampleTable)
-  DEGs <- filterDEGs(results)
-  # call ORA
-  # call export fct
-  # print the plots to the user
-
-  # return list to append
-  return(list(countTable, sampleTable, results, DEGs))
-}
-
-# example code, to remove and explain in the Readme maybe ?
-a <- fullAnalysis("data/E-MTAB-2523.counts.txt",
-                  "data/E-MTAB-2523_sample_table.txt")
-
-# To view the countTable, for example, first object in the list
-View(a[[1]])
 #' ora
 #'
 #' @description
@@ -226,16 +205,172 @@ ora <- function(DEGs) {
   library(org.Hs.eg.db)
   library(clusterProfiler)
   entrez_genes <- bitr(geneID= genes, fromType = "SYMBOL",
-       toType = "ENTREZID", OrgDb = "org.Hs.eg.db", drop = TRUE)
+                       toType = "ENTREZID", OrgDb = "org.Hs.eg.db", drop = TRUE)
   kegg <- enrichKEGG(entrez_genes$ENTREZID, organism = "human",
-             keyType = "kegg")
+                     keyType = "kegg")
 
   go <- enrichGO(entrez_genes$ENTREZID, OrgDb = "org.Hs.eg.db",
-           keyType = "ENTREZID", ont = "ALL")
+                 keyType = "ENTREZID", ont = "ALL")
   class(kegg)
 
   return(list(kegg, go))
 }
 
 
+#' exportDEGs
+#'
+#' @description
+#' Saves the differentially expressed genes to an Excel file.
+#'
+#' @param DEGs Data frame containing significant DEGs.
+#' @param file Name and path of the Excel file to save.
+#'
+#' @return
+#' An Excel workbook object. The results are saved to the specified file.
+#'
+#' @export
+
+#create a function to export DEGs to Excel
+exportDEGs <- function(DEGs, file) {
+
+  #export differentially expressed genes to Excel
+  openxlsx::write.xlsx(DEGs, file, rowNames = TRUE)
+
+}
+
+
+#' plotDotplot
+#'
+#' @description
+#' Creates a dotplot of GO or KEGG results.
+#'
+#' @param enrichmentResults Enrichment results.
+#' @param showCategory Number of terms to show (default is 10).
+#'
+#' @return A dotplot.
+#'
+#' @export
+
+#create a dotplot function
+plotDotplot <- function(enrichmentResults, showCategory = 10) {
+
+  #create the plot
+  plot <- enrichplot::dotplot(
+    enrichmentResults,
+    x = "GeneRatio",
+    showCategory = showCategory
+  )
+
+  #return the plot
+  return(plot)
+}
+
+
+#' plotCnetplot
+#'
+#' @description
+#' Creates a cnetplot of GO or KEGG results.
+#'
+#' @param enrichmentResults Enrichment results.
+#' @param showCategory Number of terms to show (default is 5).
+#'
+#' @return A cnetplot.
+#'
+#' @export
+
+#create a cnetplot function
+plotCnetplot <- function(enrichmentResults, showCategory = 5) {
+
+  #create the plot
+  plot <- enrichplot::cnetplot(
+    enrichmentResults,
+    showCategory = showCategory
+  )
+
+  #return the plot
+  return(plot)
+}
+
+
+#' plotTreeplot
+#'
+#' @description
+#' Creates a treeplot of GO or KEGG results.
+#'
+#' @param enrichmentResults Enrichment results.
+#' @param showCategory Number of terms to show (default is 10).
+#'
+#' @return A treeplot.
+#'
+#' @export
+
+#create a treeplot function
+plotTreeplot <- function(enrichmentResults, showCategory = 10) {
+
+  #calculate term similarity
+  sim <- enrichplot::pairwise_termsim(enrichmentResults)
+
+  #create the plot
+  plot <- enrichplot::treeplot(
+    sim,
+    showCategory = showCategory
+  )
+
+  #return the plot
+  return(plot)
+}
+
+#' fullAnalysis
+#'
+#' @description
+#' Calls on all the function, to perform the full analysis of the datasets given
+#' by the user as parameters. Prints the dot, Cnet, and tree plots.
+#' Returns all the objects created as a list, so the user is able to access each
+#' part individually if needed.
+#'
+#' @param count_dataset the full path to the count dataset chosen by the user
+#' @param sample_dataset the full path to the sample dataset chosen by the user
+#'
+#' @return countTable, sampleTable, results, DEGs, kegg, go,
+#' dot_go, dot_kegg, Cnet_go, Cnet_kegg, tree_go, tree_kegg in order
+#'
+#' @export
+
+fullAnalysis <- function(count_dataset, sample_dataset){
+
+  countTable <- imp_counts("data/E-MTAB-2523.counts.txt")
+  sampleTable <- imp_sample("data/E-MTAB-2523_sample_table.txt")
+  countTable <- filt_count(countTable)
+  results <- differentialExpression(countTable, sampleTable)
+  DEGs <- filterDEGs(results)
+  ora_results <- ora(DEGs)
+  kegg <- ora_results[[1]]
+  go <- ora_results[[2]]
+  exportDEGs(DEGs, "DEGs.xlsx")
+  dot_go <- plotDotplot(go)
+  print(dot_go)
+  dot_kegg <- plotDotplot(kegg)
+  print(dot_kegg)
+  Cnet_go <- plotCnetplot(go)
+  print(Cnet_go)
+  Cnet_kegg <- plotCnetplot(kegg)
+  print(Cnet_kegg)
+  tree_go <- plotTreeplot(go)
+  print(tree_go)
+  tree_kegg <- plotTreeplot(kegg)
+  print(tree_kegg)
+
+  # print the plots to the user
+
+  # return list to append
+  return(list(countTable, sampleTable, results, DEGs, kegg, go,
+              dot_go, dot_kegg, Cnet_go, Cnet_kegg, tree_go, tree_kegg))
+}
+
+# example code, to remove and explain in the Readme maybe ?
+a <- fullAnalysis("data/E-MTAB-2523.counts.txt",
+                  "data/E-MTAB-2523_sample_table.txt")
+
+# To view the countTable, for example, first object in the list
+View(a[[1]])
 
