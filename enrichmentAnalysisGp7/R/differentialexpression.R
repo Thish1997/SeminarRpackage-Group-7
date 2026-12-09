@@ -155,7 +155,8 @@ differentialExpression <- function(countTable, sampleTable) {
   #return the results table
   return(topRes$table)
 }
-
+#call the differential expression function
+results <- differentialExpression(countTable, sampleTable)
 
 #' filterDEGs
 #'
@@ -189,3 +190,5 @@ filterDEGs <- function(results, fdr = 0.05, logFCcutoff = 1) {
   return(DEGs)
 }
 
+#call the DEG filtering function
+DEGs <- filterDEGs(results)
