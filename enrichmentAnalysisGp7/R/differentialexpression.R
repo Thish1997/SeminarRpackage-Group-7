@@ -338,8 +338,8 @@ plotTreeplot <- function(enrichmentResults, showCategory = 10) {
 
 fullAnalysis <- function(count_dataset, sample_dataset){
 
-  countTable <- imp_counts("data/E-MTAB-2523.counts.txt")
-  sampleTable <- imp_sample("data/E-MTAB-2523_sample_table.txt")
+  countTable <- imp_counts(count_dataset)
+  sampleTable <- imp_sample(sample_dataset)
   countTable <- filt_count(countTable)
   results <- differentialExpression(countTable, sampleTable)
   DEGs <- filterDEGs(results)
