@@ -22,7 +22,6 @@ imp_counts <- function(data_counts) {
 
   # return the two tables
   return(countTable)
-
 }
 
 
@@ -53,7 +52,7 @@ imp_sample <- function(data_sample){
 
 #' filt_count
 #'
-#' @description Calculates teh row means for each rows in the countTable
+#' @description Calculates the row means for each rows in the countTable
 #' and filters the countTable by removing every row that has a sum
 #' below 1. Returns the filtered table. The function is called in the global space.
 #'
@@ -72,8 +71,6 @@ filt_count <- function(countTable) {
   sum(meanLog2CPM <= 1)
 
   countTable <- countTable[meanLog2CPM > 1, ]
-  # if want to inspect countTable
-  # dim(countTable)
 
   # return the filtered countTable
   return(countTable)
@@ -206,4 +203,39 @@ a <- fullAnalysis("data/E-MTAB-2523.counts.txt",
 
 # To view the countTable, for example, first object in the list
 View(a[[1]])
+#' ora
+#'
+#' @description
+#' Performs two over-representation analysis, with erichKEGG and enrichGO.
+#' The genes' symbols are converted to EntrezID symbols prior to the analysis.
+#' The pAdjustMethod and pvalueCutoff, among other parameters, are left to the
+#' default ones, set to Benjamini-Hochberg and 0.05 respectively.
+#'
+#' @param DEGs data-frame containing the significant genes to analyse.
+#'
+#' @return
+#' Two S4 object of class enrichResult, containing the metadata of the
+#' over-representation analysis.
+#'
+#' @export
+
+ora <- function(DEGs) {
+
+  genes <- rownames(DEGs)
+
+  library(org.Hs.eg.db)
+  library(clusterProfiler)
+  entrez_genes <- bitr(geneID= genes, fromType = "SYMBOL",
+       toType = "ENTREZID", OrgDb = "org.Hs.eg.db", drop = TRUE)
+  kegg <- enrichKEGG(entrez_genes$ENTREZID, organism = "human",
+             keyType = "kegg")
+
+  go <- enrichGO(entrez_genes$ENTREZID, OrgDb = "org.Hs.eg.db",
+           keyType = "ENTREZID", ont = "ALL")
+  class(kegg)
+
+  return(list(kegg, go))
+}
+
+
 
