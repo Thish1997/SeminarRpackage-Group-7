@@ -12,7 +12,6 @@
 #' @export
 #'
 
-
 # Create folder for datasets
 imp_counts <- function(data_counts) {
 
@@ -94,6 +93,7 @@ filt_count <- function(countTable) {
 #' Data frame containing logFC, logCPM, F, PValue and FDR.
 #'
 #' @export
+#'
 differentialExpression <- function(countTable, sampleTable) {
 
   #check that sample identifiers match
@@ -291,28 +291,24 @@ plotCnetplot <- function(enrichmentResults, showCategory = 5) {
   return(plot)
 }
 
-
-#' plotTreeplot
+#' plotBarplot
 #'
 #' @description
-#' Creates a treeplot of GO or KEGG results.
+#' Creates a barplot of GO or KEGG results.
 #'
 #' @param enrichmentResults Enrichment results.
 #' @param showCategory Number of terms to show (default is 10).
 #'
-#' @return A treeplot.
+#' @return A barplot.
 #'
 #' @export
 
-#create a treeplot function
-plotTreeplot <- function(enrichmentResults, showCategory = 10) {
-
-  #calculate term similarity
-  sim <- enrichplot::pairwise_termsim(enrichmentResults)
+#create a barplot function
+plotBarplot <- function(enrichmentResults, showCategory = 10) {
 
   #create the plot
-  plot <- enrichplot::treeplot(
-    sim,
+  plot <- graphics::barplot(
+    enrichmentResults,
     showCategory = showCategory
   )
 
@@ -324,7 +320,7 @@ plotTreeplot <- function(enrichmentResults, showCategory = 10) {
 #'
 #' @description
 #' Calls on all the function, to perform the full analysis of the datasets given
-#' by the user as parameters. Prints the dot, Cnet, and tree plots.
+#' by the user as parameters. Prints the dot, Cnet, and bar plots.
 #' Returns all the objects created as a list, so the user is able to access each
 #' part individually if needed.
 #'
@@ -332,7 +328,7 @@ plotTreeplot <- function(enrichmentResults, showCategory = 10) {
 #' @param sample_dataset the full path to the sample dataset chosen by the user
 #'
 #' @return countTable, sampleTable, results, DEGs, kegg, go,
-#' dot_go, dot_kegg, Cnet_go, Cnet_kegg, tree_go, tree_kegg in order
+#' dot_go, dot_kegg, Cnet_go, Cnet_kegg, bar_go, bar_kegg in order
 #'
 #' @export
 
@@ -355,16 +351,16 @@ fullAnalysis <- function(count_dataset, sample_dataset){
   print(Cnet_go)
   Cnet_kegg <- plotCnetplot(kegg)
   print(Cnet_kegg)
-  tree_go <- plotTreeplot(go)
-  print(tree_go)
-  tree_kegg <- plotTreeplot(kegg)
-  print(tree_kegg)
+  bar_go <- plotBarplot(go)
+  print(bar_go)
+  bar_kegg <- plotBarplot(kegg)
+  print(bar_kegg)
 
   # print the plots to the user
 
   # return list to append
   return(list(countTable, sampleTable, results, DEGs, kegg, go,
-              dot_go, dot_kegg, Cnet_go, Cnet_kegg, tree_go, tree_kegg))
+              dot_go, dot_kegg, Cnet_go, Cnet_kegg, bar_go, bar_kegg))
 }
 
 # example code, to remove and explain in the Readme maybe ?
