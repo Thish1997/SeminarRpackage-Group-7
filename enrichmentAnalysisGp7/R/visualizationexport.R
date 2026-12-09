@@ -18,3 +18,38 @@ exportDEGs <- function(DEGs, file) {
   openxlsx::write.xlsx(DEGs, file, rowNames = TRUE)
 
 }
+
+#call the export function
+exportDEGs(DEGs, "DEGs.xlsx")
+
+#' plotDotplot
+#'
+#' @description
+#' Creates a dotplot of GO or KEGG results.
+#'
+#' @param enrichmentResults Enrichment results.
+#' @param showCategory Number of terms to show (default is 10).
+#'
+#' @return A dotplot.
+#'
+#' @export
+
+#create a dotplot function
+plotDotplot <- function(enrichmentResults, showCategory = 10) {
+
+  #create the plot
+  plot <- enrichplot::dotplot(
+    enrichmentResults,
+    x = "GeneRatio",
+    showCategory = showCategory
+  )
+
+  #return the plot
+  return(plot)
+}
+
+#call the dotplot function for GO
+print(plotDotplot(go))
+
+#call the dotplot function for KEGG
+print(plotDotplot(kegg))
