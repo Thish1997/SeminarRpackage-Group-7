@@ -25,8 +25,6 @@ imp_counts <- function(data_counts) {
 
 }
 
-# calling the function and setting the two tables
-countTable <- imp_counts("data/E-MTAB-2523.counts.txt")
 
 #' imp_sample
 #'
@@ -52,8 +50,6 @@ imp_sample <- function(data_sample){
   return(sampleTable)
 }
 
-# calling the function and setting the two tables
-sampleTable <- imp_sample("data/E-MTAB-2523_sample_table.txt")
 
 #' filt_count
 #'
@@ -83,7 +79,7 @@ filt_count <- function(countTable) {
   return(countTable)
 }
 
-countTable <- filt_count(countTable)
+#countTable <- filt_count(countTable)
 
 #' differentialExpression
 #'
@@ -188,4 +184,26 @@ filterDEGs <- function(results, fdr = 0.05, logFCcutoff = 1) {
   #return significant genes
   return(DEGs)
 }
+
+fullAnalysis <- function(count_dataset, sample_dataset){
+
+  countTable <- imp_counts(count_dataset)
+  sampleTable <- imp_sample(sample_dataset)
+  countTable <- filt_count(countTable)
+  results <- differentialExpression(countTable, sampleTable)
+  DEGs <- filterDEGs(results)
+  # call ORA
+  # call export fct
+  # print the plots to the user
+
+  # return list to append
+  return(list(countTable, sampleTable, results, DEGs))
+}
+
+# example code, to remove and explain in the Readme maybe ?
+a <- fullAnalysis("data/E-MTAB-2523.counts.txt",
+                  "data/E-MTAB-2523_sample_table.txt")
+
+# To view the countTable, for example, first object in the list
+View(a[[1]])
 
