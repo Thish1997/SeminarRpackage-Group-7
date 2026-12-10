@@ -14,8 +14,8 @@
 imp_counts <- function(data_counts) {
 
   #Import processed data
-  countTable <- read.table(data_counts,
-                           header=TRUE, as.is=TRUE, row.names=1, sep="\t")
+  countTable <- utils::read.table(data_counts,
+                                  header=TRUE, as.is=TRUE, row.names=1, sep="\t")
 
   # return the counts table
   return(countTable)
@@ -37,9 +37,9 @@ imp_counts <- function(data_counts) {
 imp_sample <- function(data_sample){
 
   # import the dataset
-  sampleTable <- read.table(data_sample,
-                            header=TRUE, as.is=TRUE,
-                            row.names=1, sep="\t")
+  sampleTable <- utils::read.table(data_sample,
+                                   header=TRUE, as.is=TRUE,
+                                   row.names=1, sep="\t")
 
   # return the sample table
   return(sampleTable)
@@ -201,17 +201,17 @@ ora <- function(DEGs) {
   # sets the key
   genes <- rownames(DEGs)
 
-  library(org.Hs.eg.db)
   # convert the genes symbol to Entrez
-  entrez_genes <- clusterProfiler::bitr(geneID= genes, fromType = "SYMBOL",
-                       toType = "ENTREZID", OrgDb = "org.Hs.eg.db", drop = TRUE)
-  # Perform first over-represetnation analysis with enrichKEGG
-  kegg <- clusterProfiler::enrichKEGG(entrez_genes$ENTREZID, organism = "human",
-                     keyType = "kegg")
+entrez_genes <- clusterProfiler::bitr(geneID= genes, fromType = "SYMBOL",
+                     toType = "ENTREZID", OrgDb = org.Hs.eg.db::org.Hs.eg.db, drop = TRUE)
 
-  # Perform second over-representation analysis, with enrichGO
-  go <- clusterProfiler::enrichGO(entrez_genes$ENTREZID, OrgDb = "org.Hs.eg.db",
-                 keyType = "ENTREZID", ont = "ALL")
+# Perform first over-represetnation analysis with enrichKEGG
+kegg <- clusterProfiler::enrichKEGG(entrez_genes$ENTREZID, organism = "human",
+                   keyType = "kegg")
+
+# Perform second over-representation analysis, with enrichGO
+go <- clusterProfiler::enrichGO(entrez_genes$ENTREZID, OrgDb = org.Hs.eg.db::org.Hs.eg.db,
+               keyType = "ENTREZID", ont = "ALL")
 
   # return both of the ORA
   return(list(kegg, go))
@@ -378,15 +378,3 @@ fullAnalysis <- function(count_dataset, sample_dataset){
 
 
 
-# Install devtools if not already installed
-if (!requireNamespace("devtools", quietly = TRUE)) {
-  install.packages("devtools")
-}
-
-# Load devtools
-library(devtools)
-
-# Install the package from GitHub
-install_github("Thish1997/SeminarRpackage-Group-7")
-
-library(enrichmentAnalysisGp7)

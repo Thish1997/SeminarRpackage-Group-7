@@ -23,5 +23,6 @@ Imports:
     org.Hs.eg.db,
     openxlsx,
     stats,
-    graphics
+    graphics,
+    utils
 Config/roxygen2/version: 8.1.0
