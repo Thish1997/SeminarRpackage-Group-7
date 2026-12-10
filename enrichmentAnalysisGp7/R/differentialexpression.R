@@ -2,8 +2,6 @@
 #'
 #' @description
 #' Imports the counts dataset chosen by the user.
-#' The Table is returned by the function and set in the
-#' global space thereafter
 #'
 #' @param data_counts dataset from the user, must use the full path to the file
 #'
@@ -12,15 +10,14 @@
 #' @export
 #'
 
-
 # Create folder for datasets
 imp_counts <- function(data_counts) {
 
   #Import processed data
-  countTable <- read.table(data_counts,
-                           header=TRUE, as.is=TRUE, row.names=1, sep="\t")
+  countTable <- utils::read.table(data_counts,
+                                  header=TRUE, as.is=TRUE, row.names=1, sep="\t")
 
-  # return the two tables
+  # return the counts table
   return(countTable)
 }
 
@@ -29,8 +26,6 @@ imp_counts <- function(data_counts) {
 #'
 #' @description
 #' Imports the sample dataset chosen by the user.
-#' The Table is returned by the function and set in the
-#' global space thereafter
 #'
 #' @param data_sample dataset from the user, must use the full path to the file
 #'
@@ -42,10 +37,11 @@ imp_counts <- function(data_counts) {
 imp_sample <- function(data_sample){
 
   # import the dataset
-  sampleTable <- read.table(data_sample,
-                            header=TRUE, as.is=TRUE,
-                            row.names=1, sep="\t")
+  sampleTable <- utils::read.table(data_sample,
+                                   header=TRUE, as.is=TRUE,
+                                   row.names=1, sep="\t")
 
+  # return the sample table
   return(sampleTable)
 }
 
@@ -54,7 +50,7 @@ imp_sample <- function(data_sample){
 #'
 #' @description Calculates the row means for each rows in the countTable
 #' and filters the countTable by removing every row that has a sum
-#' below 1. Returns the filtered table. The function is called in the global space.
+#' below 1. Returns the filtered table. Uses the package EdgeR.
 #'
 #' @param countTable table produced in the function above, from the user's dataset
 #'
@@ -66,8 +62,7 @@ imp_sample <- function(data_sample){
 filt_count <- function(countTable) {
 
   #Filter low counts
-  library(edgeR)
-  meanLog2CPM <- rowMeans(log2(cpm(countTable) + 1))
+  meanLog2CPM <- rowMeans(log2(edgeR::cpm(countTable) + 1))
   sum(meanLog2CPM <= 1)
 
   countTable <- countTable[meanLog2CPM > 1, ]
@@ -94,6 +89,7 @@ filt_count <- function(countTable) {
 #' Data frame containing logFC, logCPM, F, PValue and FDR.
 #'
 #' @export
+#'
 differentialExpression <- function(countTable, sampleTable) {
 
   #check that sample identifiers match
@@ -176,40 +172,20 @@ filterDEGs <- function(results, fdr = 0.05, logFCcutoff = 1) {
   }
 
   #filter significant genes
-  DEGs <- subset(results, FDR < fdr & abs(logFC) > logFCcutoff)
+  DEGs <- subset(results, results$FDR < fdr & abs(results$logFC) > logFCcutoff)
 
   #return significant genes
   return(DEGs)
 }
 
-fullAnalysis <- function(count_dataset, sample_dataset){
-
-  countTable <- imp_counts(count_dataset)
-  sampleTable <- imp_sample(sample_dataset)
-  countTable <- filt_count(countTable)
-  results <- differentialExpression(countTable, sampleTable)
-  DEGs <- filterDEGs(results)
-  # call ORA
-  # call export fct
-  # print the plots to the user
-
-  # return list to append
-  return(list(countTable, sampleTable, results, DEGs))
-}
-
-# example code, to remove and explain in the Readme maybe ?
-a <- fullAnalysis("data/E-MTAB-2523.counts.txt",
-                  "data/E-MTAB-2523_sample_table.txt")
-
-# To view the countTable, for example, first object in the list
-View(a[[1]])
 #' ora
 #'
 #' @description
 #' Performs two over-representation analysis, with erichKEGG and enrichGO.
 #' The genes' symbols are converted to EntrezID symbols prior to the analysis.
 #' The pAdjustMethod and pvalueCutoff, among other parameters, are left to the
-#' default ones, set to Benjamini-Hochberg and 0.05 respectively.
+#' default ones, set to Benjamini-Hochberg and 0.05 respectively. Uses teh packages
+#' org.Hs.eg.db and clusterProfiler.
 #'
 #' @param DEGs data-frame containing the significant genes to analyse.
 #'
@@ -221,21 +197,184 @@ View(a[[1]])
 
 ora <- function(DEGs) {
 
+
+  # sets the key
   genes <- rownames(DEGs)
 
-  library(org.Hs.eg.db)
-  library(clusterProfiler)
-  entrez_genes <- bitr(geneID= genes, fromType = "SYMBOL",
-       toType = "ENTREZID", OrgDb = "org.Hs.eg.db", drop = TRUE)
-  kegg <- enrichKEGG(entrez_genes$ENTREZID, organism = "human",
-             keyType = "kegg")
+  # convert the genes symbol to Entrez
+entrez_genes <- clusterProfiler::bitr(geneID= genes, fromType = "SYMBOL",
+                     toType = "ENTREZID", OrgDb = org.Hs.eg.db::org.Hs.eg.db, drop = TRUE)
 
-  go <- enrichGO(entrez_genes$ENTREZID, OrgDb = "org.Hs.eg.db",
-           keyType = "ENTREZID", ont = "ALL")
-  class(kegg)
+# Perform first over-represetnation analysis with enrichKEGG
+kegg <- clusterProfiler::enrichKEGG(entrez_genes$ENTREZID, organism = "human",
+                   keyType = "kegg")
 
+# Perform second over-representation analysis, with enrichGO
+go <- clusterProfiler::enrichGO(entrez_genes$ENTREZID, OrgDb = org.Hs.eg.db::org.Hs.eg.db,
+               keyType = "ENTREZID", ont = "ALL")
+
+  # return both of the ORA
   return(list(kegg, go))
 }
+
+
+#' exportDEGs
+#'
+#' @description
+#' Saves the differentially expressed genes to an Excel file.
+#'
+#' @param DEGs Data frame containing significant DEGs.
+#' @param file Name and path of the Excel file to save.
+#'
+#' @return
+#' An Excel workbook object. The results are saved to the specified file.
+#'
+#' @export
+
+#create a function to export DEGs to Excel
+exportDEGs <- function(DEGs, file) {
+
+  #export differentially expressed genes to Excel
+  openxlsx::write.xlsx(DEGs, file, rowNames = TRUE)
+
+}
+
+
+#' plotDotplot
+#'
+#' @description
+#' Creates a dotplot of GO or KEGG results.
+#'
+#' @param enrichmentResults Enrichment results.
+#' @param showCategory Number of terms to show (default is 10).
+#'
+#' @return A dotplot.
+#'
+#' @export
+
+#create a dotplot function
+plotDotplot <- function(enrichmentResults, showCategory = 10) {
+
+  #create the plot
+  plot <- enrichplot::dotplot(
+    enrichmentResults,
+    x = "GeneRatio",
+    showCategory = showCategory
+  )
+
+  #return the plot
+  return(plot)
+}
+
+
+#' plotCnetplot
+#'
+#' @description
+#' Creates a cnetplot of GO or KEGG results.
+#'
+#' @param enrichmentResults Enrichment results.
+#' @param showCategory Number of terms to show (default is 5).
+#'
+#' @return A cnetplot.
+#'
+#' @export
+
+#create a cnetplot function
+plotCnetplot <- function(enrichmentResults, showCategory = 5) {
+
+  #create the plot
+  plot <- enrichplot::cnetplot(
+    enrichmentResults,
+    showCategory = showCategory
+  )
+
+  #return the plot
+  return(plot)
+}
+
+#' plotBarplot
+#'
+#' @description
+#' Creates a barplot of GO or KEGG results.
+#'
+#' @param enrichmentResults Enrichment results.
+#' @param showCategory Number of terms to show (default is 10).
+#'
+#' @return A barplot.
+#'
+#' @export
+
+#create a barplot function
+plotBarplot <- function(enrichmentResults, showCategory = 10) {
+
+  #create the plot
+  plot <- graphics::barplot(
+    enrichmentResults,
+    showCategory = showCategory
+  )
+
+  #return the plot
+  return(plot)
+}
+
+#' fullAnalysis
+#'
+#' @description
+#' Calls on all the function, to perform the full analysis of the datasets given
+#' by the user as parameters. Prints the dot, Cnet, and bar plots.
+#' Returns all the objects created as a list, so the user is able to access each
+#' part individually if needed.
+#'
+#' @param count_dataset the full path to the count dataset chosen by the user
+#' @param sample_dataset the full path to the sample dataset chosen by the user
+#'
+#' @return countTable, sampleTable, results, DEGs, kegg, go,
+#' dot_go, dot_kegg, Cnet_go, Cnet_kegg, bar_go, bar_kegg in order
+#'
+#' @export
+
+fullAnalysis <- function(count_dataset, sample_dataset){
+
+  # imports the dataset and filter on low counts
+  countTable <- imp_counts(count_dataset)
+  sampleTable <- imp_sample(sample_dataset)
+  countTable <- filt_count(countTable)
+
+  # Perform differential expression and filter results
+  results <- differentialExpression(countTable, sampleTable)
+  DEGs <- filterDEGs(results)
+
+  # Perform the two over-representation analysis
+  ora_results <- ora(DEGs)
+  kegg <- ora_results[[1]]
+  go <- ora_results[[2]]
+
+  # Export the differentially expressed genes
+  exportDEGs(DEGs, "DEGs.xlsx")
+
+  # create and print dot plots for GO and KEGG ORA
+  dot_go <- plotDotplot(go)
+  print(dot_go)
+  dot_kegg <- plotDotplot(kegg)
+  print(dot_kegg)
+
+  # Creates and print Cnet plots for GO and KEGG ORA
+  Cnet_go <- plotCnetplot(go)
+  print(Cnet_go)
+  Cnet_kegg <- plotCnetplot(kegg)
+  print(Cnet_kegg)
+
+  # Create and print bar plots for GO and KEGG ORA
+  bar_go <- plotBarplot(go)
+  print(bar_go)
+  bar_kegg <- plotBarplot(kegg)
+  print(bar_kegg)
+
+  # return list with all the objects created that the user can access
+  return(list(countTable, sampleTable, results, DEGs, kegg, go,
+              dot_go, dot_kegg, Cnet_go, Cnet_kegg, bar_go, bar_kegg))
+}
+
 
 
 

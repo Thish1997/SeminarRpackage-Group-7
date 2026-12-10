@@ -1,0 +1,197 @@
+---
+title: "User Manual for enrichmentAnalysisGp7"
+author: "Thishakya Herath, Agathe Marie Louise Corrégé"
+date: "2026-12-10"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Introduction
+
+This user manual provides instructions and examples for using the enrichmentAnalysisGp7 R package to perform differential expression and functional enrichment analysis on RNA-seq data. The E-MTAB-2523 colorectal cancer dataset is used to demonstrate the functionality of the package.
+
+# Package installation
+The package can be installed directly from GitHub using the
+remotes package.
+
+```{r, eval=FALSE}
+install.packages("remotes")
+
+remotes::install_github(
+  "Thish1997/SeminarRpackage-Group-7",
+  subdir = "enrichmentAnalysisGp7"
+)
+```
+
+After installation, load the package:
+
+```{r, eval=FALSE}
+library(enrichmentAnalysisGp7)
+```
+
+# 1. Data import and filtering
+
+This is divided in three functions, imp_counts, to import the count table, imp_sample, to import the sample table, and filt_count to filter the count table by filtering out low counts genes. 
+The function to import the data sets take as input the full path to the files chosen by the user. 
+The filtering function takes as input the count table created with the import function imp_counts, and over-right it to only keep the desired genes. 
+
+```{r, eval=FALSE}
+library(enrichmentAnalysisGp7)
+
+countTable <- imp_counts(system.file("extdata", "counts.txt",
+                                   package = "enrichmentAnalysisGp7"))
+sampleTable <- imp_sample(system.file("extdata","samples.txt", package = "enrichmentAnalysisGp7"))
+
+countTable <- filt_count(countTable)
+
+head(countTable)
+head(sampleTable)
+
+```
+
+
+# 2. Differential expression analysis
+## 2.1 Identify differentially expressed genes
+The function takes two inputs:
+
+ -countTable - The count table after removing low-expressed genes.
+ -sampleTable - The sample table containing individual and disease 
+  information.
+
+The function normalizes the count data using TMM and performs 
+differential expression analysis using edgeR. The analysis accounts 
+for differences between individuals.
+
+```{r, eval=FALSE}
+results <- differentialExpression(countTable, sampleTable)
+
+head(results)
+```
+
+The output is a table containing logFC, logCPM, F, PValue and FDR 
+for each gene.
+
+## 2.2 Filter differentially expressed genes
+
+The filterDEGs() function selects significantly differential 
+expressed genes from the results table.
+
+The default filtering thresholds are:
+
+ -FDR < 0.05
+ -Absolute log2 fold change > 1
+
+```{r, eval=FALSE}
+DEGs <- filterDEGs(results)
+
+head(DEGs)
+dim(DEGs)
+```
+
+Users can also change the default thresholds if needed.
+
+For example, to apply stricter thresholds:
+
+```{r, eval=FALSE}
+DEGs_strict <- filterDEGs(results, fdr = 0.01, logFCcutoff = 2)
+```
+
+Using the default thresholds, 1906 differentially expressed genes 
+were identified in the E-MTAB-2523 dataset.
+
+# 3. Enrichment analysis
+
+This step is done by the function ora(), which takes as input the DEGs filtered in the previous step. 
+It performs two over-representation analysis, enrichKEGG and enrichGO, on the identified differentially expressed genes. 
+
+It returns the two analysis in a list, accessible by the user. In the exmaple, the first analysis, kegg, will be printed.
+
+```{r, eval=FALSE}
+ora_results <- ora(DEGs)
+
+kegg <- ora_results[[1]]
+go <- ora_results[[2]]
+
+print(kegg)
+print(go)
+```
+
+# 4. Export and visualization
+## 4.1 Export differentially expressed genes
+
+The exportDEGs() function saves the differentially expressed 
+genes to an Excel file.
+
+The function takes two inputs:
+
+- DEGs: The filtered differential expression results.
+- file: The name or path of the output Excel file.
+
+```{r, eval=FALSE}
+exportDEGs(DEGs, "DEGs.xlsx")
+```
+
+The output is an Excel file containing the gene identifiers 
+and differential expression results.
+
+## 4.2 Visualize enrichment results
+
+The package provides three functions to visualize GO and KEGG 
+enrichment results:
+
+- plotDotplot(): Shows enriched terms using gene ratio, gene 
+  count and adjusted p-value.
+- plotCnetplot(): Shows connections between enriched terms 
+  and their associated genes.
+- plotBarplot(): Shows the number of genes associated with 
+  each enriched term.
+
+```{r, eval=FALSE}
+plotDotplot(go)
+plotDotplot(kegg)
+
+plotCnetplot(go)
+plotCnetplot(kegg)
+
+plotBarplot(go)
+plotBarplot(kegg)
+```
+
+By default, dotplot and barplot display up to 10 terms, 
+while cnetplot displays up to 5 terms.
+
+Users can also change the number of terms displayed if needed.
+
+```{r, eval=FALSE}
+plotDotplot(go, showCategory = 15)
+plotCnetplot(go, showCategory = 3)
+plotBarplot(kegg, showCategory = 5)
+```
+
+Using the E-MTAB-2523 dataset, six enrichment plots were 
+generated successfully.
+
+# 5. Complete analysis
+
+To complete the analysis on any given dataset, the user can call on the function fullAnalysis(), which takes as input the full path to two files, the first one with the counts data, and the second with the sample data. 
+The function will run through each of the steps detailed above, without any other input from the user. 
+The function will print six plots, with a dot plot, a Cnet plot and a bar plot, for both the KEGG and the GO over-representation analysis. 
+The user can also access all the elements of the analysis as if they had used the simple function manually, as they are returned in a list by the function. In order, it returns : the count table, the sample table, the results table, the differentially expressed genes table, the kegg analysis, the go analysis, the go dot plot, the kegg dot plot, the go Cnet plot, the kegg Cnet plot, the go bar plot, and finally the kegg bar plot. 
+
+For example, to access the DEGs after running the fullAnalysis function, the user could use a similar code : 
+
+```{r, eval=FALSE}
+
+count_file <- system.file("extdata","counts.txt", package = "enrichmentAnalysisGp7")
+sample_file <- system.file("extdata","samples.txt", package = "enrichmentAnalysisGp7")
+head(sample_file)
+full_results <- fullAnalysis(count_file, sample_file)
+
+full_results[[4]]
+
+
+```
+

@@ -1,25 +1,28 @@
 Package: enrichmentAnalysisGp7
 Type: Package
-Title: What the Package Does (Title Case)
+Title: RNA-Seq Differential Expression and Enrichment Analysis
 Version: 0.1.0
 Authors@R: c(
-    person(
-      "Jane", "Doe",
-      email = "jane@example.com",
-      role = c("aut", "cre")
+    person("Thishakya", "Herath",
+           email = "a24thihe@student.his.se",
+           role = c("aut", "cre")),
+    person("name", "SURNAME",
+           role = "aut")
     )
-  )
-Description: More about what it does (maybe more than one line).
-    Continuation lines should be indented.
-License: What license is it under?
+Description: Performs RNA-seq data import, filtering, differential
+    expression analysis, GO and KEGG enrichment analysis,
+    visualization of enrichment results and export of
+    differentially expressed genes to Excel.
+License: GPL-3
 Encoding: UTF-8
 LazyData: true
 Imports:
     edgeR,
-    BiocManager
     clusterProfiler,
     enrichplot,
     org.Hs.eg.db,
     openxlsx,
-    stats
+    stats,
+    graphics,
+    utils
 Config/roxygen2/version: 8.1.0
