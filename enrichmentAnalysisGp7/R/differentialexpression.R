@@ -172,7 +172,7 @@ filterDEGs <- function(results, fdr = 0.05, logFCcutoff = 1) {
   }
 
   #filter significant genes
-  DEGs <- subset(results, FDR < fdr & abs(logFC) > logFCcutoff)
+  DEGs <- subset(results, results$FDR < fdr & abs(results$logFC) > logFCcutoff)
 
   #return significant genes
   return(DEGs)
