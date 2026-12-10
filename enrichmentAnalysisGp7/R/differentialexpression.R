@@ -201,16 +201,16 @@ ora <- function(DEGs) {
   # sets the key
   genes <- rownames(DEGs)
 
-  org <- org.Hs.eg.db::"org.Hs.eg.db"
+  library(org.Hs.eg.db)
   # convert the genes symbol to Entrez
   entrez_genes <- clusterProfiler::bitr(geneID= genes, fromType = "SYMBOL",
-                       toType = "ENTREZID", OrgDb = org, drop = TRUE)
+                       toType = "ENTREZID", OrgDb = "org.Hs.eg.db", drop = TRUE)
   # Perform first over-represetnation analysis with enrichKEGG
   kegg <- clusterProfiler::enrichKEGG(entrez_genes$ENTREZID, organism = "human",
                      keyType = "kegg")
 
   # Perform second over-representation analysis, with enrichGO
-  go <- clusterProfiler::enrichGO(entrez_genes$ENTREZID, OrgDb = org,
+  go <- clusterProfiler::enrichGO(entrez_genes$ENTREZID, OrgDb = "org.Hs.eg.db",
                  keyType = "ENTREZID", ont = "ALL")
 
   # return both of the ORA
