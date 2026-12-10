@@ -62,7 +62,7 @@ imp_sample <- function(data_sample){
 filt_count <- function(countTable) {
 
   #Filter low counts
-  meanLog2CPM <- rowMeans(log2(cpm(countTable) + 1))
+  meanLog2CPM <- rowMeans(log2(edgeR::cpm(countTable) + 1))
   sum(meanLog2CPM <= 1)
 
   countTable <- countTable[meanLog2CPM > 1, ]
@@ -200,16 +200,16 @@ ora <- function(DEGs) {
   # sets the key
   genes <- rownames(DEGs)
 
-
+  library(org.Hs.eg.db)
   # convert the genes symbol to Entrez
-  entrez_genes <- bitr(geneID= genes, fromType = "SYMBOL",
+  entrez_genes <- clusterProfiler::bitr(geneID= genes, fromType = "SYMBOL",
                        toType = "ENTREZID", OrgDb = "org.Hs.eg.db", drop = TRUE)
   # Perform first over-represetnation analysis with enrichKEGG
-  kegg <- enrichKEGG(entrez_genes$ENTREZID, organism = "human",
+  kegg <- clusterProfiler::enrichKEGG(entrez_genes$ENTREZID, organism = "human",
                      keyType = "kegg")
 
   # Perform second over-representation analysis, with enrichGO
-  go <- enrichGO(entrez_genes$ENTREZID, OrgDb = "org.Hs.eg.db",
+  go <- clusterProfiler::enrichGO(entrez_genes$ENTREZID, OrgDb = "org.Hs.eg.db",
                  keyType = "ENTREZID", ont = "ALL")
 
   # return both of the ORA

@@ -35,7 +35,7 @@ countTbl <- imp_counts(system.file("extdata", "counts.txt",
 
 filtTable <- filt_count(countTbl)
 
-stopifnot(nrow(countTbl[meanLog2CPM < 1, ]) == 0)
+stopifnot(nrow(filtTable) != nrow(countTbl))
 
 print("Filtering low counts function passed")
 
