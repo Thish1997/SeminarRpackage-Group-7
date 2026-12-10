@@ -363,10 +363,4 @@ fullAnalysis <- function(count_dataset, sample_dataset){
               dot_go, dot_kegg, Cnet_go, Cnet_kegg, bar_go, bar_kegg))
 }
 
-# example code, to remove and explain in the Readme maybe ?
-a <- fullAnalysis("data/E-MTAB-2523.counts.txt",
-                  "data/E-MTAB-2523_sample_table.txt")
-
-# To view the countTable, for example, first object in the list
-View(a[[1]])
 
