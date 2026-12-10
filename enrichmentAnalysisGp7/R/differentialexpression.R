@@ -19,7 +19,7 @@ imp_counts <- function(data_counts) {
   countTable <- read.table(data_counts,
                            header=TRUE, as.is=TRUE, row.names=1, sep="\t")
 
-  # return the two tables
+  # return the counts table
   return(countTable)
 }
 
@@ -45,6 +45,7 @@ imp_sample <- function(data_sample){
                             header=TRUE, as.is=TRUE,
                             row.names=1, sep="\t")
 
+  # return the sample table
   return(sampleTable)
 }
 
@@ -53,7 +54,7 @@ imp_sample <- function(data_sample){
 #'
 #' @description Calculates the row means for each rows in the countTable
 #' and filters the countTable by removing every row that has a sum
-#' below 1. Returns the filtered table. The function is called in the global space.
+#' below 1. Returns the filtered table. Uses teh package EdgeR
 #'
 #' @param countTable table produced in the function above, from the user's dataset
 #'
@@ -65,7 +66,6 @@ imp_sample <- function(data_sample){
 filt_count <- function(countTable) {
 
   #Filter low counts
-  library(edgeR)
   meanLog2CPM <- rowMeans(log2(cpm(countTable) + 1))
   sum(meanLog2CPM <= 1)
 
@@ -188,7 +188,8 @@ filterDEGs <- function(results, fdr = 0.05, logFCcutoff = 1) {
 #' Performs two over-representation analysis, with erichKEGG and enrichGO.
 #' The genes' symbols are converted to EntrezID symbols prior to the analysis.
 #' The pAdjustMethod and pvalueCutoff, among other parameters, are left to the
-#' default ones, set to Benjamini-Hochberg and 0.05 respectively.
+#' default ones, set to Benjamini-Hochberg and 0.05 respectively. Uses teh packages
+#' org.Hs.eg.db and clusterProfiler.
 #'
 #' @param DEGs data-frame containing the significant genes to analyse.
 #'
@@ -200,19 +201,22 @@ filterDEGs <- function(results, fdr = 0.05, logFCcutoff = 1) {
 
 ora <- function(DEGs) {
 
+  # sets the key
   genes <- rownames(DEGs)
 
-  library(org.Hs.eg.db)
-  library(clusterProfiler)
+
+  # convert the genes symbol to Entrez
   entrez_genes <- bitr(geneID= genes, fromType = "SYMBOL",
                        toType = "ENTREZID", OrgDb = "org.Hs.eg.db", drop = TRUE)
+  # Perform first over-represetnation analysis with enrichKEGG
   kegg <- enrichKEGG(entrez_genes$ENTREZID, organism = "human",
                      keyType = "kegg")
 
+  # Perform second over-representation analysis, with enrichGO
   go <- enrichGO(entrez_genes$ENTREZID, OrgDb = "org.Hs.eg.db",
                  keyType = "ENTREZID", ont = "ALL")
-  class(kegg)
 
+  # return both of the ORA
   return(list(kegg, go))
 }
 
@@ -334,31 +338,42 @@ plotBarplot <- function(enrichmentResults, showCategory = 10) {
 
 fullAnalysis <- function(count_dataset, sample_dataset){
 
+  # imports the dataset and filter on low counts
   countTable <- imp_counts(count_dataset)
   sampleTable <- imp_sample(sample_dataset)
   countTable <- filt_count(countTable)
+
+  # Perform differential expression and filter results
   results <- differentialExpression(countTable, sampleTable)
   DEGs <- filterDEGs(results)
+
+  # Perform the two over-representation analysis
   ora_results <- ora(DEGs)
   kegg <- ora_results[[1]]
   go <- ora_results[[2]]
+
+  # Export the differentially expressed genes
   exportDEGs(DEGs, "DEGs.xlsx")
+
+  # create and print dot plots for GO and KEGG ORA
   dot_go <- plotDotplot(go)
   print(dot_go)
   dot_kegg <- plotDotplot(kegg)
   print(dot_kegg)
+
+  # Creates and print Cnet plots for GO and KEGG ORA
   Cnet_go <- plotCnetplot(go)
   print(Cnet_go)
   Cnet_kegg <- plotCnetplot(kegg)
   print(Cnet_kegg)
+
+  # Create and print bar plots for GO and KEGG ORA
   bar_go <- plotBarplot(go)
   print(bar_go)
   bar_kegg <- plotBarplot(kegg)
   print(bar_kegg)
 
-  # print the plots to the user
-
-  # return list to append
+  # return list with all the objects created that the user can access
   return(list(countTable, sampleTable, results, DEGs, kegg, go,
               dot_go, dot_kegg, Cnet_go, Cnet_kegg, bar_go, bar_kegg))
 }
