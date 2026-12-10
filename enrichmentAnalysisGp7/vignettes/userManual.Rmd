@@ -11,9 +11,30 @@ knitr::opts_chunk$set(echo = TRUE)
 
 # Introduction
 
+This user manual gives instructions and examples on how to use every functions.
+
 # Package installation
 
 # 1. Data import and filtering
+
+This is divided in three functions, imp_counts, to import the count table, imp_samples, to import the sample table, and filt_count to filter the count table by filtering out low counts genes. 
+The function to import the data sets take as input the full path to the files chosen by the user. 
+The filtering function takes as input the count table created with the import function imp_counts, and over-right it to only keep the desired genes. 
+
+```{r, eval=FALSE}
+library(enrichmentAnalysisGp7)
+
+countTable <- imp_counts(system.file("extdata", "counts.txt",
+                                   package = "enrichmentAnalysisGp7"))
+sampleTable <- imp_sample(system.file("extdata","samples.txt", package = "enrichmentAnalysisGp7"))
+
+countTable <- filt_count(countTable)
+
+head(countTable)
+head(sampleTable)
+
+```
+
 
 # 2. Differential expression analysis
 The function takes two inputs:
@@ -64,6 +85,19 @@ Using the default thresholds, 1906 differentially expressed genes
 were identified in the E-MTAB-2523 dataset.
 
 # 3. Enrichment analysis
+
+This step is done by the function ora(), which takes as input the DEGs filtered in the previous step. 
+It performs two over-representation analysis, enrichKEGG and enrichGO, on the identified differentially expressed genes. 
+
+It returns the two analysis in a list, accessible by the user. In the exmaple, the first analysis, kegg, will be printed.
+
+```{r, eval=FALSE}
+
+ora_results <- ora(DEGs)
+print(ora_results[[1]])
+
+
+```
 
 # 4. Export and visualization
 ## 4.1 Export differentially expressed genes
@@ -121,4 +155,23 @@ Using the E-MTAB-2523 dataset, six enrichment plots were
 generated successfully.
 
 # 5. Complete analysis
+
+To complete the analysis on any given dataset, the user can call on the function fullAnalysis(), which takes as input the full path to two files, the first one with the counts data, and the second with the sample data. 
+The function will run through each of the steps detailed above, without any other input from the user. 
+The function will print six plots, with a dot plot, a Cnet plot and a bar plot, for both the KEGG and the GO over-representation analysis. 
+The user can also access all the elements of the analysis as if they had used the simple function manually, as they are returned in a list by the function. In order, it returns : the count table, the sample table, the results table, the differentially expressed genes table, the kegg analysis, the go analysis, the go dot plot, the kegg dot plot, the go Cnet plot, the kegg Cnet plot, the go bar plot, and finally the kegg bar plot. 
+
+For example, to access the DEGs after running the fullAnalysis function, the user could use a similar code : 
+
+```{r, eval=FALSE}
+
+count_file <- system.file("extdata","counts.txt", package = "enrichmentAnalysisGp7")
+sample_file <- system.file("extdata","samples.txt", package = "enrichmentAnalysisGp7")
+head(sample_file)
+full_results <- fullAnalysis(count_file, sample_file)
+
+full_results[[4]]
+
+
+```
 
