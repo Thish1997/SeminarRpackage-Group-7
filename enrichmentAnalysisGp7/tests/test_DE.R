@@ -1,5 +1,4 @@
 library(enrichmentAnalysisGp7)
-library(testthat)
 
 # Test 1
 # Test the datasets import
