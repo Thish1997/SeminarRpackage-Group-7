@@ -2,8 +2,6 @@
 #'
 #' @description
 #' Imports the counts dataset chosen by the user.
-#' The Table is returned by the function and set in the
-#' global space thereafter
 #'
 #' @param data_counts dataset from the user, must use the full path to the file
 #'
@@ -28,8 +26,6 @@ imp_counts <- function(data_counts) {
 #'
 #' @description
 #' Imports the sample dataset chosen by the user.
-#' The Table is returned by the function and set in the
-#' global space thereafter
 #'
 #' @param data_sample dataset from the user, must use the full path to the file
 #'
@@ -54,7 +50,7 @@ imp_sample <- function(data_sample){
 #'
 #' @description Calculates the row means for each rows in the countTable
 #' and filters the countTable by removing every row that has a sum
-#' below 1. Returns the filtered table. Uses teh package EdgeR
+#' below 1. Returns the filtered table. Uses the package EdgeR.
 #'
 #' @param countTable table produced in the function above, from the user's dataset
 #'
