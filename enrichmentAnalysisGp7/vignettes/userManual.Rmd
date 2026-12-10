@@ -1,6 +1,6 @@
 ---
 title: "User Manual for enrichmentAnalysisGp7"
-author: "N1,N2"
+author: "Thishakya Herath, Agathe Marie Louise Corrégé"
 date: "2026-12-10"
 output: html_document
 ---
@@ -11,13 +11,30 @@ knitr::opts_chunk$set(echo = TRUE)
 
 # Introduction
 
-This user manual gives instructions and examples on how to use every functions.
+This user manual provides instructions and examples for using the enrichmentAnalysisGp7 R package to perform differential expression and functional enrichment analysis on RNA-seq data. The E-MTAB-2523 colorectal cancer dataset is used to demonstrate the functionality of the package.
 
 # Package installation
+The package can be installed directly from GitHub using the
+remotes package.
+
+```{r, eval=FALSE}
+install.packages("remotes")
+
+remotes::install_github(
+  "Thish1997/SeminarRpackage-Group-7",
+  subdir = "enrichmentAnalysisGp7"
+)
+```
+
+After installation, load the package:
+
+```{r, eval=FALSE}
+library(enrichmentAnalysisGp7)
+```
 
 # 1. Data import and filtering
 
-This is divided in three functions, imp_counts, to import the count table, imp_samples, to import the sample table, and filt_count to filter the count table by filtering out low counts genes. 
+This is divided in three functions, imp_counts, to import the count table, imp_sample, to import the sample table, and filt_count to filter the count table by filtering out low counts genes. 
 The function to import the data sets take as input the full path to the files chosen by the user. 
 The filtering function takes as input the count table created with the import function imp_counts, and over-right it to only keep the desired genes. 
 
@@ -37,10 +54,11 @@ head(sampleTable)
 
 
 # 2. Differential expression analysis
+## 2.1 Identify differentially expressed genes
 The function takes two inputs:
 
- countTable - The count table after removing low-expressed genes.
- sampleTable - The sample table containing individual and disease 
+ -countTable - The count table after removing low-expressed genes.
+ -sampleTable - The sample table containing individual and disease 
   information.
 
 The function normalizes the count data using TMM and performs 
@@ -56,15 +74,15 @@ head(results)
 The output is a table containing logFC, logCPM, F, PValue and FDR 
 for each gene.
 
-## 2.2 Filter differential expressed genes
+## 2.2 Filter differentially expressed genes
 
 The filterDEGs() function selects significantly differential 
 expressed genes from the results table.
 
 The default filtering thresholds are:
 
- FDR < 0.05
- Absolute log2 fold change > 1
+ -FDR < 0.05
+ -Absolute log2 fold change > 1
 
 ```{r, eval=FALSE}
 DEGs <- filterDEGs(results)
@@ -92,11 +110,13 @@ It performs two over-representation analysis, enrichKEGG and enrichGO, on the id
 It returns the two analysis in a list, accessible by the user. In the exmaple, the first analysis, kegg, will be printed.
 
 ```{r, eval=FALSE}
-
 ora_results <- ora(DEGs)
-print(ora_results[[1]])
 
+kegg <- ora_results[[1]]
+go <- ora_results[[2]]
 
+print(kegg)
+print(go)
 ```
 
 # 4. Export and visualization
