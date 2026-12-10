@@ -1,0 +1,71 @@
+---
+title: "User Manual for enrichmentAnalysisGp7"
+author: "N1,N2"
+date: "2026-12-10"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Introduction
+
+# Package installation
+
+# 1. Data import and filtering
+
+# 2. Differential expression analysis
+The function takes two inputs:
+
+ countTable - The count table after removing low-expressed genes.
+ sampleTable - The sample table containing individual and disease 
+  information.
+
+The function normalizes the count data using TMM and performs 
+differential expression analysis using edgeR. The analysis accounts 
+for differences between individuals.
+
+```{r, eval=FALSE}
+results <- differentialExpression(countTable, sampleTable)
+
+head(results)
+```
+
+The output is a table containing logFC, logCPM, F, PValue and FDR 
+for each gene.
+
+## 2.2 Filter differential expressed genes
+
+The filterDEGs() function selects significantly differential 
+expressed genes from the results table.
+
+The default filtering thresholds are:
+
+ FDR < 0.05
+ Absolute log2 fold change > 1
+
+```{r, eval=FALSE}
+DEGs <- filterDEGs(results)
+
+head(DEGs)
+dim(DEGs)
+```
+
+Users can also change the default thresholds if needed.
+
+For example, to apply stricter thresholds:
+
+```{r, eval=FALSE}
+DEGs_strict <- filterDEGs(results, fdr = 0.01, logFCcutoff = 2)
+```
+
+Using the default thresholds, 1906 differentially expressed genes 
+were identified in the E-MTAB-2523 dataset.
+
+# 3. Enrichment analysis
+
+# 4. Export and visualization
+
+# 5. Complete analysis
+
